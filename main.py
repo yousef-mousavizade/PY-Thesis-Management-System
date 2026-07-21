@@ -4,7 +4,7 @@ from config import USER_FILE , THESIS_FILE , REQUEST_FILE
 from utils.file_handler import load_data, save_data
 from services.thesis_service import request_thesis , resumbit_request_thesis , reviow_request_thesis
 from services.defense_service import submit_defense_request , review_defense_request , register_defense_grade
-
+from services.defense_service import grade_status
 users = load_data(USER_FILE)
 theses = load_data(THESIS_FILE)
 requests = load_data(REQUEST_FILE)

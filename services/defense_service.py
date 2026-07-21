@@ -1,6 +1,6 @@
 import json
 from datetime import datetime
-from config import USER_FILE , THESIS_FILE , REQUEST_FILE , DEFENS_REQUEST_FILE
+from config import USER_FILE , THESIS_FILE , REQUEST_FILE , DEFENS_REQUEST_FILE ,THESIS_BANK_FILE
 from utils.file_handler import load_data, save_data
 from services.thesis_service import request_thesis
 
@@ -253,7 +253,7 @@ def review_defense_request(username) :
         return
     save_data(DEFENS_REQUEST_FILE, defense_request)
 
-def availabl_defenses (professor , defense_request) : 
+def available_defenses (professor , defense_request) : 
 
     for request in defense_request :
         if request['status'] == 'approved' :
@@ -288,7 +288,7 @@ def register_guide_grades(request):
 
     while True:
         try:
-            guid_grade = int (input("Register Guide Grade (0-20): "))
+            guid_grade = float(input("Register Guide Grade (0-20): "))
 
             if guid_grade < 0 or guid_grade > 20 :
                 print("Please enter a valid number.")
@@ -301,7 +301,7 @@ def register_guide_grades(request):
 
     while True:
         try:
-            external_grade = int(input("Register External Reviewer Grade (0-20) :"))
+            external_grade = float(input("Register External Reviewer Grade (0-20) :"))
 
 
             if external_grade < 0 or external_grade > 20 :
@@ -315,7 +315,7 @@ def register_guide_grades(request):
 
     request['guide_grade'] = guid_grade
     request['external_grade'] = external_grade
-    print("Succesfuly Rejested")
+    print("Registered successfully.")
 
 def register_internal_reviewer_grade(request):
     print("\n")
@@ -332,7 +332,7 @@ def register_internal_reviewer_grade(request):
 
     while True:
         try:
-            internal_grade = int(input( ("1. Register Internal Reviewer Grade (0-20): ")))
+            internal_grade = float(input( ("1. Register Internal Reviewer Grade (0-20): ")))
 
 
             if internal_grade < 0 or internal_grade > 20 :
@@ -344,10 +344,10 @@ def register_internal_reviewer_grade(request):
         except ValueError:
             print("Invalid input! Please enter a number.")
     request['internal_grade'] = internal_grade
-    print("Registed succesfuly")
+    print("Registered successfully.")
 
 def register_defense_grade(username) :
-    defense_request = load_data(DEFENS_REQUEST_FILE)
+    defense_requests = load_data(DEFENS_REQUEST_FILE)
     professor = find_user(username)
     
     print("\n")
@@ -357,7 +357,7 @@ def register_defense_grade(username) :
 
     print("Available Defenses\n")
 
-    availabl_defenses (professor,defense_request)
+    available_defenses (professor,defense_requests)
     
     print("0. Back")
     print("-" * 55)
@@ -365,7 +365,7 @@ def register_defense_grade(username) :
     while True:
         try:
             thesis_id = int(input("Enter Thesis ID :"))
-            request_selected = return_request_selected(thesis_id,defense_request)
+            request_selected = return_request_selected(thesis_id,defense_requests)
             if request_selected is None:
                 print("Defense request not found.")
                 return
@@ -384,12 +384,64 @@ def register_defense_grade(username) :
 
     elif request_selected['internal_reviewer'] == professor['name'] : #internal reviewer
          
-         register_internal_reviewer_grade(request_selected)
+        register_internal_reviewer_grade(request_selected)
 
     else :
         print("Invalid input! Please enter valied number.")
-
+    
+    finalize_defense(request_selected , defense_requests )
     save_data(DEFENS_REQUEST_FILE , request_selected )
 
-def finalize_defense(request): 
-    pass
+def grade_status (request) : 
+    if (request['external_grade'] is not None
+    and request['guide_grade'] is not None
+    and request['internal_grade'] is not None) :
+        return True
+    else :
+        return False
+
+def calculation_final_grade (request) : 
+    avg_grade = (request['external_grade'] + request['guide_grade'] + request['internal_grade']) / 3 
+
+    return avg_grade
+
+def defense_result (final_grade) : 
+
+    PASS = "Defense"
+    FAIL = "Defense Again"
+    return PASS if final_grade >= 10 else FAIL 
+
+def add_to_thesis_bank(request) : 
+    thesis_bank = load_data(THESIS_BANK_FILE)
+    thesis = {
+    "title": request["title"],
+    "abstract": request["abstract"],
+    "keywords": request["keywords"],
+    "student": request["student"],
+    "professor": request["professor"],
+    "year": datetime.now().year,
+    "defense_date": request["defense_date"],
+    "internal_reviewer": request["internal_reviewer"],
+    "external_reviewer": request["external_reviewer"],
+    "pdf_file": request["pdf_file"],
+    "guide_grade": request["guide_grade"],
+    "internal_grade": request["internal_grade"],
+    "external_grade": request["external_grade"],
+    "final_grade": request["final_grade"],
+    "result": request["result"]
+    }
+    thesis_bank.append(thesis)
+    save_data(THESIS_BANK_FILE , thesis_bank )
+    
+def remove_request_from_defense_requests (request , defense_requests :list) :
+    defense_requests.remove(request)
+    save_data(DEFENS_REQUEST_FILE , defense_requests )
+
+def finalize_defense(request , defense_requests) :
+    if not grade_status(request) : 
+        return
+    final_grade = calculation_final_grade(request)
+    request['final_grade'] = final_grade
+    request['result'] = defense_result(final_grade)
+    add_to_thesis_bank(request)
+    remove_request_from_defense_requests(request , defense_requests)
