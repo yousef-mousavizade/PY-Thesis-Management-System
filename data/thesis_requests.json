@@ -1,0 +1,17 @@
+[
+    {
+        "student": "404103216",
+        "thesis_id": 2,
+        "status": "confirmed",
+        "professor": "Atie",
+        "time": "2026/07/14  12:12"
+    },
+    {
+        "student": "404103216",
+        "thesis_id": 4,
+        "title": "Data Mining",
+        "status": "pending",
+        "professor": "Atie",
+        "time": "2026/07/14  13:43"
+    }
+]
