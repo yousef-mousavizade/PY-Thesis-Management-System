@@ -1,13 +1,12 @@
 from datetime import datetime
 from config import USER_FILE , THESIS_FILE , REQUEST_FILE
 from utils.file_handler import load_data, save_data
-from defense_service import find_user
-
-users = load_data(USER_FILE)
-theses = load_data(THESIS_FILE)
-requests = load_data(REQUEST_FILE)
+from defense_service import find_user , freeing_guide_capacity
 
 def request_thesis(username) :
+    users = load_data(USER_FILE)
+    theses = load_data(THESIS_FILE)
+    requests = load_data(REQUEST_FILE)
     Duplicate_request = False
     for request in requests : 
         if request["student"] == username and request['status'] == "pending" :
@@ -39,7 +38,13 @@ def request_thesis(username) :
         else:
 
             if select_thesis["capacity"] <= 0:
-                print("capacity is full ")
+                print("capacity of thesis is full. ")
+                return
+
+            elif not check_and_reserve_guide_capacity(select_thesis , users) :
+                print("capacity of guide professor is full.")
+                return
+
 
             else:
 
@@ -63,8 +68,19 @@ def request_thesis(username) :
 
                 select_thesis["capacity"] -= 1
                 save_data(THESIS_FILE, theses)
+                save_data(USER_FILE , users )
+
+def check_and_reserve_guide_capacity(selected_thesis , users) :
+    for user in  users : 
+        if selected_thesis['professor'] == user['name'] :
+            if user['guide_capacity'] > 0 :
+                user['guide_capacity'] -=1 
+                return True 
+            else :
+                return False
 
 def resumbit_request_thesis(username):
+    requests = load_data(REQUEST_FILE)
     for request in requests : 
         if request['student'] == username and request['status'] == "rejected" :
             print("========== Rejected Requests ==========")
@@ -85,7 +101,10 @@ def resumbit_request_thesis(username):
             print("========== Resubmit Thesis Request ==========")
             print("You do not have any rejected thesis requests.")
             break
+
 def reviow_request_thesis(username_input) : 
+    requests = load_data(REQUEST_FILE)
+    theses = load_data(THESIS_FILE)
     user = find_user(username_input)
     print("\n========== Pending Thesis Requests ==========\n")
     for request in requests:
@@ -112,7 +131,7 @@ def reviow_request_thesis(username_input) :
         try:
             status_thesis = int(input("|Confirmation-> 1  |Reject-> 0 ? "))
 
-            if choic_thesis < 0 or choic_thesis > 1 :
+            if status_thesis < 0 or status_thesis > 1 :
                 print("Please enter a valid number.")
                 continue
 
@@ -120,21 +139,24 @@ def reviow_request_thesis(username_input) :
 
         except ValueError:
             print("Invalid input! Please enter a number.")
-
+    found = False
     for request in requests:
         if request["thesis_id"] == choic_thesis:
-            while True : 
-                if status_thesis == 1:
-                    request["status"] = "confirmed"
-                    print("Successfully registered")
-                    break
+            found = True
+            if status_thesis == 1:
+                request["status"] = "confirmed"
+                print("Successfully registered")
 
-                elif status_thesis == 0:
-                    request["status"] = "rejected"
-                    print("Successfully registered")
-                    for thesis in theses : 
-                        if thesis["id"] == choic_thesis :
-                            thesis["capacity"] += 1
-                    break 
+            elif status_thesis == 0:
+                request["status"] = "rejected"
+                print("Successfully registered")
+                for thesis in theses : 
+                    if thesis["id"] == choic_thesis :
+                        thesis["capacity"] += 1
+                        freeing_guide_capacity(request)
+
+    if not found : 
+        print("Request not found.")
 
     save_data(REQUEST_FILE, requests)
+    

@@ -9,6 +9,8 @@
         "name": "Dr.Atie",
         "status": "ostad",
         "username": "400103216",
-        "password": "4321"
+        "password": "4321",
+        "guide_capacity": 5,
+        "reviewer_capacity": 10
     }
 ]

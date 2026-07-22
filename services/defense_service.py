@@ -150,7 +150,7 @@ def list_internal_reviewers () :
     users = load_data(USER_FILE)
     count = 1
     for user in users : 
-        if user['status'] == "ostad" :
+        if user['status'] == "ostad" and user['reviewer_capacity'] > 0 :
             print(f"{count}.{user['name']}")
             count += 1 
     print("-"*55)
@@ -181,6 +181,8 @@ def defense_scheduling(request) :
         for user in users :
             if user['name'] == name_internal_reviewer :
                 found = True
+                user['reviewer_capacity'] -= 1
+                save_data(USER_FILE , users)
                 break
         if found :
             break
@@ -390,7 +392,8 @@ def register_defense_grade(username) :
         print("Invalid input! Please enter valied number.")
     
     finalize_defense(request_selected , defense_requests )
-    save_data(DEFENS_REQUEST_FILE , request_selected )
+    if not grade_status(request_selected):
+        save_data(DEFENS_REQUEST_FILE, defense_requests)
 
 def grade_status (request) : 
     if (request['external_grade'] is not None
@@ -437,11 +440,36 @@ def remove_request_from_defense_requests (request , defense_requests :list) :
     defense_requests.remove(request)
     save_data(DEFENS_REQUEST_FILE , defense_requests )
 
-def finalize_defense(request , defense_requests) :
+def freeing_thesis_capacity(request) :
+    theses = load_data(THESIS_FILE)
+    for thesis in theses :
+        if thesis['thesis_id'] == request['thesis_id'] : 
+            thesis['capacity'] += 1
+    save_data(THESIS_FILE , theses)
+
+def freeing_guide_capacity(request) :
+    users = load_data(USER_FILE)
+    for user in users : 
+        if user['name'] == request['professor'] : 
+            user['guide_capacity'] +=1
+    save_data(USER_FILE , users)
+
+def freeing_reviewer_capacity(request):
+    users = load_data(USER_FILE)
+    for user in users : 
+        if user['name'] == request['internal_reviewer'] : 
+            user['reviewer_capacity'] += 1
+    save_data(USER_FILE , users)
+
+def finalize_defense( request , defense_requests) :
     if not grade_status(request) : 
         return
     final_grade = calculation_final_grade(request)
     request['final_grade'] = final_grade
+    request["status"] = "completed"
     request['result'] = defense_result(final_grade)
+    freeing_thesis_capacity(request)
+    freeing_reviewer_capacity(request)
+    freeing_guide_capacity(request)
     add_to_thesis_bank(request)
     remove_request_from_defense_requests(request , defense_requests)
