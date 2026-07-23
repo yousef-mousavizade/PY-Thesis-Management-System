@@ -2,16 +2,17 @@
     {
         "student": "404103216",
         "thesis_id": 2,
+        "title": "Machine Learning",
         "status": "confirmed",
-        "professor": "Atie",
-        "time": "2026/07/14  12:12"
+        "professor": "Dr.Atie",
+        "time": "2026/02/24  22:24"
     },
     {
         "student": "404103216",
         "thesis_id": 4,
         "title": "Data Mining",
-        "status": "pending",
-        "professor": "Atie",
-        "time": "2026/07/14  13:43"
+        "status": "rejected",
+        "professor": "Dr.Rasoly",
+        "time": "2026/07/24  22:43"
     }
 ]

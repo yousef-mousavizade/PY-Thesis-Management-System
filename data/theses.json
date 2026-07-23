@@ -2,29 +2,29 @@
     {
         "id": 1,
         "title": "Artificial Intelligence",
-        "professor": "Atie",
+        "professor": "Dr.Atie",
         "capacity": 5,
         "description": "Study of intelligent systems, machine learning algorithms, and their applications in healthcare, education, and robotics."
     },
     {
         "id": 2,
         "title": "Machine Learning",
-        "professor": "Atie",
+        "professor": "Dr.Atie",
         "capacity": 5,
         "description": "Implementation and evaluation of supervised and unsupervised learning algorithms for solving real-world problems."
     },
     {
         "id": 3,
         "title": "Computer Vision",
-        "professor": "Atie",
+        "professor": "Dr.Atie",
         "capacity": 5,
         "description": "Image processing, object detection, facial recognition, and deep learning techniques for visual data analysis."
     },
     {
         "id": 4,
         "title": "Data Mining",
-        "professor": "Atie",
-        "capacity": 5,
+        "professor": "Dr.Rasoly",
+        "capacity": 4,
         "description": "Extraction of useful knowledge and hidden patterns from large datasets using statistical and machine learning methods."
     }
 ]

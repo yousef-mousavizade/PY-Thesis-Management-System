@@ -7,9 +7,17 @@
     },
     {
         "name": "Dr.Atie",
-        "status": "ostad",
+        "status": "professor",
         "username": "400103216",
         "password": "4321",
+        "guide_capacity": 5,
+        "reviewer_capacity": 10
+    },
+    {
+        "name": "Dr.Rasoly",
+        "status": "professor",
+        "username": "401103216",
+        "password": "0",
         "guide_capacity": 5,
         "reviewer_capacity": 10
     }
